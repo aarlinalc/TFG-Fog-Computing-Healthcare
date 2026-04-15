@@ -1,7 +1,19 @@
 FROM python:3.9-slim
+
+# 1. Primero creamos y entramos en la carpeta de trabajo
 WORKDIR /app
+
+# 2. Copiamos las dependencias y las instalamos
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+
+# 3. Copiamos TU código y LOS certificados a la misma carpeta (/app)
 COPY gateway.py .
-EXPOSE 8080
-CMD ["uvicorn", "gateway:app", "--host", "0.0.0.0", "--port", "8080"]
+COPY cert.pem .
+COPY key.pem .
+
+# 4. Exponemos el puerto correcto
+EXPOSE 8000
+
+# 5. Arrancamos Uvicorn apuntando a gateway:app y usando los certificados
+CMD ["uvicorn", "gateway:app", "--host", "0.0.0.0", "--port", "8000", "--ssl-keyfile", "key.pem", "--ssl-certfile", "cert.pem"]

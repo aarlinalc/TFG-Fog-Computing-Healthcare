@@ -1,0 +1,22 @@
+# Entornos virtuales de Python
+venv/
+env/
+.venv/
+
+# Archivos cacheados de Python
+__pycache__/
+*.pyc
+
+# Certificados de seguridad y contraseñas (¡Súper importante!)
+*.pem
+*.key
+*.crt
+.env
+
+# Carpetas de editores de código (VSCode, etc.)
+.vscode/
+.idea/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db

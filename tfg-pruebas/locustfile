@@ -1,0 +1,23 @@
+from locust import HttpUser, task, between
+import random
+import json
+
+class SensorIoT(HttpUser):
+    # Simula que cada sensor envía un dato cada 1 a 3 segundos
+    wait_time = between(1.0, 3.0) 
+
+    @task
+    def enviar_temperatura(self):
+        # Genera una temperatura aleatoria normal y a veces fiebre
+        temp = round(random.uniform(36.0, 39.5), 1)
+        
+        payload = {
+            "sensor_id": "Sensor-Locust",
+            "temperatura": temp,
+            "token": "ce04097c2ded9c5cd904ec9fd9fff19f" # Genera uno con el Registro y pégalo aquí
+        }
+        
+        headers = {'Content-Type': 'application/json'}
+        
+        # Apunta al endpoint de tu Gateway
+        self.client.post("/ingesta", data=json.dumps(payload), headers=headers)

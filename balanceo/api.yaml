@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: api
-        image: tfg-api:latest
+        image: api-traductora:v1
         imagePullPolicy: Never # Le decimos que use la imagen local que acabamos de crear
         ports:
         - containerPort: 8000

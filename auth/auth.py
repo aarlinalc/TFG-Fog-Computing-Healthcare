@@ -1,37 +1,37 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from neo4j import GraphDatabase
+import jwt
 import os
 
 app = FastAPI()
 
-# Conexión a Neo4j interno
-NEO4J_URI = os.getenv("NEO4J_URI", "bolt://neo4j-service:7687")
-NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
-NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "passwordTFG123")
-
-driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
+# ¡IMPORTANTE! Debe ser exactamente la misma clave que pusimos en registro.py
+SECRET_KEY = os.getenv("JWT_SECRET", "super_secreto_tfg_2026")
 
 class SolicitudToken(BaseModel):
     token: str
 
 @app.post("/verificar")
 def verificar_token(req: SolicitudToken):
-    print(f"--> [AUTH] Verificando token: {req.token[:8]}...")
-    
-    # Buscamos en la base de datos si existe un dispositivo con ese token
-    query = "MATCH (d:DispositivoRegistrado {token: $token}) RETURN d.sensor_id AS sensor_id"
+    print(f"--> [AUTH] Verificando token JWT...")
     
     try:
-        with driver.session() as session:
-            result = session.run(query, token=req.token)
-            record = result.single()
-            
-            # Si encontramos el token, damos luz verde
-            if record:
-                return {"permitido": True, "sensor_id": record["sensor_id"]}
-            # Si no existe, denegamos el acceso
-            else:
-                return {"permitido": False}
+        # Magia del JWT: desciframos y verificamos la firma sin tocar la base de datos
+        payload = jwt.decode(req.token, SECRET_KEY, algorithms=["HS256"])
+        
+        print(f"--> [AUTH] Token válido para el sensor: {payload.get('sensor_id')}")
+        
+        # Si la firma es válida y no ha caducado, damos luz verde
+        return {"permitido": True, "sensor_id": payload.get("sensor_id")}
+        
+    except jwt.ExpiredSignatureError:
+        print("--> [AUTH] Error: El token ha caducado.")
+        return {"permitido": False, "motivo": "Token caducado"}
+        
+    except jwt.InvalidTokenError:
+        print("--> [AUTH] Error: Firma de token inválida o token corrupto.")
+        return {"permitido": False, "motivo": "Token inválido"}
+        
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error en base de datos: {str(e)}")
+        print(f"--> [AUTH] Error inesperado: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Error interno: {str(e)}")
