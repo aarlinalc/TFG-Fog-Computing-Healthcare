@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-deployment
+spec:
+  replicas: 1 # <-- Empezamos con solo 1 para ver cómo crece
+  selector:
+    matchLabels:
+      app: api-traductora
+  template:
+    metadata:
+      labels:
+        app: api-traductora
+    spec:
+      containers:
+      - name: api
+        image: tfg-api:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8000
+        resources: # <-- AQUÍ PONEMOS LOS LÍMITES
+          requests:
+            cpu: "50m"  # Pide 50 milicores (una porción ínfima de CPU)
+          limits:
+            cpu: "100m" # Máximo 100 milicores antes de ahogarse
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-service
+spec:
+  type: ClusterIP
+  selector:
+    app: api-traductora
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000

@@ -1,0 +1,18 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analisis-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api-analisis
+  template:
+    metadata:
+      labels:
+        app: api-analisis
+    spec:
+      containers:
+      - name: analisis
+        image: analisis-api:v6   # <--- ¡ESTE ES EL CAMBIO IMPORTANTE!
+        imagePullPolicy: Never
